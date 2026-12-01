@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Flashcards — Upper-Intermediate</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    color: #fff;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  header p {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-top: 5px;
+  }
+  .unit-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+    max-width: 800px;
+  }
+  .unit-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .unit-btn:hover { background: rgba(255,255,255,0.3); }
+  .unit-btn.active {
+    background: #ffd166;
+    color: #1e3c72;
+    font-weight: 600;
+    border-color: #ffd166;
+  }
+  .progress-bar {
+    width: 100%;
+    max-width: 500px;
+    height: 8px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd166, #06d6a0);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .card-container {
+    perspective: 1200px;
+    width: 100%;
+    max-width: 500px;
+    height: 320px;
+    margin-bottom: 20px;
+  }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .card-front {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f4ff 100%);
+    color: #1e3c72;
+  }
+  .card-back {
+    background: linear-gradient(135deg, #06d6a0 0%, #118ab2 100%);
+    color: #fff;
+    transform: rotateY(180deg);
+  }
+  .card-front .word {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .card-front .hint {
+    font-size: 0.85rem;
+    opacity: 0.6;
+    margin-top: 15px;
+  }
+  .card-back .meaning {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    line-height: 1.4;
+  }
+  .card-back .example {
+    font-size: 0.95rem;
+    font-style: italic;
+    opacity: 0.95;
+    line-height: 1.4;
+  }
+  .card-back .unit-tag {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 0.75rem;
+    background: rgba(255,255,255,0.25);
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+  .controls button {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .controls button:hover { background: rgba(255,255,255,0.3); }
+  .controls button:disabled { opacity: 0.3; cursor: not-allowed; }
+  .counter {
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+  .known-toggle {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .known-toggle button {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .known-toggle button.known {
+    background: #06d6a0;
+    border-color: #06d6a0;
+    color: #fff;
+    font-weight: 600;
+  }
+  .known-toggle button.unknown {
+    background: #ef476f;
+    border-color: #ef476f;
+    color: #fff;
+    font-weight: 600;
+  }
+  @media (max-width: 520px) {
+    .card-container { height: 280px; }
+    .card-front .word { font-size: 1.5rem; }
+    .card-back .meaning { font-size: 1rem; }
+    header h1 { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Vocabulary Flashcards</h1>
+  <p>English Vocabulary in Use — Upper-Intermediate</p>
+</header>
+
+<div class="unit-selector" id="unitSelector"></div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="card-container" id="cardContainer">
+  <div class="card" id="card" onclick="flipCard()">
+    <div class="card-face card-front">
+      <div class="word" id="frontWord">drizzle</div>
+      <div class="hint">Kartani aylantirish uchun bosing</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="unit-tag" id="unitTag">Unit 6</div>
+      <div class="meaning" id="backMeaning">mayda, yengil yomg‘ir</div>
+      <div class="example" id="backExample">A light drizzle was falling.</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="prevBtn" onclick="prevCard()">← Oldingi</button>
+  <button id="nextBtn" onclick="nextCard()">Keyingi →</button>
+</div>
+
+<div class="counter" id="counter">1 / 10</div>
+
+<div class="known-toggle">
+  <button id="knownBtn" onclick="markKnown()">✅ Bilaman</button>
+  <button id="unknownBtn" onclick="markUnknown()">❌ Bilmayman</button>
+</div>
+
+<script>
+const flashcards = [
+  // Unit 6
+  { unit: 6, word: "drizzle", meaning: "mayda, yengil yomg‘ir", example: "A light drizzle was falling." },
+  { unit: 6, word: "downpour", meaning: "sharros yomg‘ir", example: "We got caught in a sudden downpour." },
+  { unit: 6, word: "humid", meaning: "nam, bo‘g‘iq", example: "It was hot and humid." },
+  { unit: 6, word: "chilly", meaning: "salqin, sovuqroq", example: "It’s a bit chilly this morning." },
+  { unit: 6, word: "heatwave", meaning: "uzoq davom etadigan issiq", example: "The heatwave lasted two weeks." },
+  { unit: 6, word: "breeze", meaning: "yengil shamol", example: "A gentle breeze was blowing." },
+  { unit: 6, word: "gale", meaning: "kuchli shamol, bo‘ron", example: "Gale-force winds are expected." },
+  { unit: 6, word: "thick fog", meaning: "qalin tuman", example: "Thick fog caused delays at the airport." },
+  { unit: 6, word: "bright sunshine", meaning: "yorqin quyosh", example: "We woke up to bright sunshine." },
+  { unit: 6, word: "heavy rain", meaning: "kuchli yomg‘ir", example: "Heavy rain is forecast for tomorrow." },
+  // Unit 7
+  { unit: 7, word: "slim", meaning: "ozg‘in, chiroyli", example: "She’s tall and slim." },
+  { unit: 7, word: "skinny", meaning: "juda ozg‘in (salbiy)", example: "He looks skinny and unhealthy." },
+  { unit: 7, word: "well-built", meaning: "kuchli, muskulli", example: "He’s well-built and athletic." },
+  { unit: 7, word: "bald", meaning: "kal", example: "My uncle is completely bald." },
+  { unit: 7, word: "receding hairline", meaning: "peshonasi ochilgan", example: "He has a receding hairline." },
+  { unit: 7, word: "curly", meaning: "jingalak", example: "She has curly brown hair." },
+  { unit: 7, word: "wavy", meaning: "to‘lqinsimon", example: "He has wavy hair." },
+  { unit: 7, word: "straight", meaning: "tekis (soch)", example: "Her hair is long and straight." },
+  { unit: 7, word: "good-looking", meaning: "chiroyli (tashqi ko‘rinish)", example: "He’s a good-looking young man." },
+  { unit: 7, word: "attractive", meaning: "jozibali, diqqatni tortadigan", example: "She’s a very attractive woman." },
+  // Unit 8
+  { unit: 8, word: "outgoing", meaning: "ochiq, muloqotchan", example: "She’s very outgoing and friendly." },
+  { unit: 8, word: "reserved", meaning: "kamgap, o‘zini tutib turadigan", example: "He’s quite reserved at first." },
+  { unit: 8, word: "stubborn", meaning: "qaysar (salbiy)", example: "She’s too stubborn to apologise." },
+  { unit: 8, word: "determined", meaning: "qat’iyatli (ijobiy)", example: "He’s determined to succeed." },
+  { unit: 8, word: "reliable", meaning: "ishonchli", example: "You can trust her — she’s reliable." },
+  { unit: 8, word: "self-confident", meaning: "o‘ziga ishongan", example: "She’s self-confident in interviews." },
+  { unit: 8, word: "arrogant", meaning: "kekkaygan, manman", example: "He’s arrogant and rude." },
+  { unit: 8, word: "sensitive", meaning: "sezgir, ta’sirchan", example: "She’s sensitive to criticism." },
+  { unit: 8, word: "sensible", meaning: "oqil, aqliy", example: "That’s a sensible decision." },
+  { unit: 8, word: "easy-going", meaning: "sodda, kelishuvchan", example: "He’s easy-going and never argues." },
+  // Unit 9
+  { unit: 9, word: "a pain in the neck", meaning: "zerikarli, bezovta qiladigan odam", example: "My neighbour is a real pain in the neck." },
+  { unit: 9, word: "a cold fish", meaning: "sovuqqon odam", example: "He never shows emotion — a bit of a cold fish." },
+  { unit: 9, word: "a shoulder to cry on", meaning: "tasalli beruvchi odam", example: "She was a shoulder to cry on." },
+  { unit: 9, word: "an old hand", meaning: "tajribali odam", example: "He’s an old hand at negotiation." },
+  { unit: 9, word: "a busybody", meaning: "boshqalarning ishiga aralashadigan odam", example: "She’s such a busybody." },
+  { unit: 9, word: "a live wire", meaning: "juda faol, energiyaga to‘la odam", example: "She’s a real live wire." },
+  { unit: 9, word: "a dark horse", meaning: "kutilmagan qobiliyatga ega odam", example: "He’s a dark horse — nobody expected him to win." },
+  { unit: 9, word: "a people person", meaning: "odamlar bilan yaxshi munosabatda bo‘ladigan odam", example: "She’s a real people person." },
+  { unit: 9, word: "a couch potato", meaning: "ko‘p televizor ko‘radigan, harakatsiz odam", example: "Don’t be such a couch potato!" },
+  { unit: 9, word: "a scatterbrain", meaning: "parishonxotir, unutuvchan odam", example: "He’s such a scatterbrain — he lost his keys again." },
+  // Unit 10
+  { unit: 10, word: "get on well with", meaning: "yaxshi munosabatda bo‘lish", example: "I get on well with my colleagues." },
+  { unit: 10, word: "fall out with", meaning: "janjallashib qolish", example: "She fell out with her best friend." },
+  { unit: 10, word: "make up", meaning: "yarashish", example: "They argued but soon made up." },
+  { unit: 10, word: "a close friend", meaning: "yaqin do‘st", example: "She’s a close friend of mine." },
+  { unit: 10, word: "split up", meaning: "ajralish (juftlik)", example: "They split up after five years." },
+  { unit: 10, word: "have a lot in common", meaning: "ko‘p umumiy narsalarga ega bo‘lish", example: "We have a lot in common." },
+  { unit: 10, word: "an acquaintance", meaning: "tanish (yaqin emas)", example: "He’s just an acquaintance, not a friend." },
+  { unit: 10, word: "trust", meaning: "ishonch", example: "Trust is important in any relationship." },
+  { unit: 10, word: "supportive", meaning: "qo‘llab-quvvatlovchi", example: "My family is very supportive." },
+  { unit: 10, word: "get engaged", meaning: "unashtirilmoq", example: "They got engaged last month." },
+  // Unit 11
+  { unit: 11, word: "cosy", meaning: "shinam, issiq", example: "The living room is small but cosy." },
+  { unit: 11, word: "spacious", meaning: "keng", example: "The flat is bright and spacious." },
+  { unit: 11, word: "cramped", meaning: "tor, tiqilinch", example: "The kitchen is a bit cramped." },
+  { unit: 11, word: "rent", meaning: "ijara (to‘lash/olish)", example: "We rent a flat in the city centre." },
+  { unit: 11, word: "mortgage", meaning: "uy-joy krediti", example: "They took out a mortgage to buy the house." },
+  { unit: 11, word: "furnished", meaning: "mebel bilan jihozlangan", example: "The flat comes fully furnished." },
+  { unit: 11, word: "unfurnished", meaning: "mebelsiz", example: "We’re looking for an unfurnished flat." },
+  { unit: 11, word: "landlord", meaning: "uy egasi (ijaraga beruvchi)", example: "The landlord raised the rent." },
+  { unit: 11, word: "tenant", meaning: "ijarachi", example: "The tenants pay rent monthly." },
+  { unit: 11, word: "move in", meaning: "ko‘chib kirish", example: "We’re moving in next week." },
+  // Unit 25
+  { unit: 25, word: "suburb", meaning: "shahar chetidagi turar-joy hududi", example: "They live in a quiet suburb." },
+  { unit: 25, word: "outskirts", meaning: "shahar chekkasi", example: "The factory is on the outskirts of town." },
+  { unit: 25, word: "city centre", meaning: "shahar markazi", example: "The city centre is always busy." },
+  { unit: 25, word: "crowded", meaning: "gavjum, tiqilinch", example: "The streets were crowded with tourists." },
+  { unit: 25, word: "lively", meaning: "jonli, gavjum (ijobiy)", example: "It’s a lively area with lots of cafés." },
+  { unit: 25, word: "peaceful", meaning: "tinch", example: "We live in a peaceful neighbourhood." },
+  { unit: 25, word: "pedestrian", meaning: "piyoda", example: "The city centre is pedestrian-friendly." },
+  { unit: 25, word: "amenities", meaning: "qulayliklar, xizmatlar", example: "The area has good local amenities." },
+  { unit: 25, word: "public transport", meaning: "jamoat transporti", example: "Public transport here is excellent." },
+  { unit: 25, word: "a landmark", meaning: "diqqatga sazovor joy, belgi", example: "The Eiffel Tower is a famous landmark." },
+  // Unit 26
+  { unit: 26, word: "wildlife", meaning: "yovvoyi tabiat hayvonlari", example: "The area is rich in wildlife." },
+  { unit: 26, word: "habitat", meaning: "yashash muhiti", example: "The panda’s habitat is disappearing." },
+  { unit: 26, word: "endangered species", meaning: "yo‘qolib borayotgan turlar", example: "Tigers are an endangered species." },
+  { unit: 26, word: "become extinct", meaning: "butunlay yo‘q bo‘lib ketish", example: "Many species will become extinct." },
+  { unit: 26, word: "forest", meaning: "katta o‘rmon", example: "We walked through the forest." },
+  { unit: 26, word: "wood", meaning: "kichik o‘rmon", example: "There’s a wood behind the village." },
+  { unit: 26, word: "jungle", meaning: "tropik o‘rmon", example: "The Amazon jungle is huge." },
+  { unit: 26, word: "climate change", meaning: "iqlim o‘zgarishi", example: "Climate change affects everyone." },
+  { unit: 26, word: "global warming", meaning: "yerning isishi", example: "Global warming is a major threat." },
+  { unit: 26, word: "conserve", meaning: "muhofaza qilish, saqlash", example: "We must conserve natural resources." },
+  // Unit 31
+  { unit: 31, word: "book a flight", meaning: "parvozni band qilish", example: "I booked a flight to London." },
+  { unit: 31, word: "check in", meaning: "ro‘yxatdan o‘tish", example: "You need to check in two hours before departure." },
+  { unit: 31, word: "board a plane", meaning: "samolyotga chiqish", example: "We boarded the plane at 6 p.m." },
+  { unit: 31, word: "a package holiday", meaning: "hammasi bir paketda sotiladigan ta’til", example: "They booked a package holiday to Spain." },
+  { unit: 31, word: "a return ticket", meaning: "borish-kelish chiptasi", example: "I’d like a return ticket, please." },
+  { unit: 31, word: "a single ticket", meaning: "bir tomonlama chipta", example: "A single ticket to Paris, please." },
+  { unit: 31, word: "miss a flight", meaning: "parvozga kechikib qolish", example: "He missed his flight due to traffic." },
+  { unit: 31, word: "a stopover", meaning: "oraliq to‘xtash", example: "We had a two-hour stopover in Istanbul." },
+  { unit: 31, word: "luggage", meaning: "yuk, bagaj (uncountable!)", example: "How much luggage are you taking?" },
+  { unit: 31, word: "a boarding pass", meaning: "bortga chiqish talonchasi", example: "Don’t lose your boarding pass." },
+  // Unit 32
+  { unit: 32, word: "sightseeing", meaning: "diqqatga sazovor joylarni ko‘rish", example: "We went sightseeing in Rome." },
+  { unit: 32, word: "sunbathing", meaning: "quyoshda toblanish", example: "She spent the afternoon sunbathing." },
+  { unit: 32, word: "hiking", meaning: "piyoda yurish (faol dam olish)", example: "We went hiking in the mountains." },
+  { unit: 32, word: "a budget holiday", meaning: "arzon, tejamkor ta’til", example: "We’re planning a budget holiday this year." },
+  { unit: 32, word: "a luxury holiday", meaning: "hashamatli ta’til", example: "They went on a luxury holiday to the Maldives." },
+  { unit: 32, word: "soak up the sun", meaning: "quyoshdan zavqlanish", example: "We spent the day soaking up the sun." },
+  { unit: 32, word: "a seaside resort", meaning: "dengiz bo‘yidagi kurort", example: "It’s a popular seaside resort." },
+  { unit: 32, word: "accommodation", meaning: "turar joy (uncountable!)", example: "We need to find accommodation." },
+  { unit: 32, word: "a souvenir", meaning: "esdalik sovg‘a", example: "I bought some souvenirs for my family." },
+  { unit: 32, word: "relaxing", meaning: "dam oladigan, tinchlantiradigan", example: "It was a relaxing holiday." },
+  // Unit 33
+  { unit: 33, word: "research", meaning: "tadqiqot", example: "They’re doing research on climate change." },
+  { unit: 33, word: "experiment", meaning: "tajriba", example: "The experiment was successful." },
+  { unit: 33, word: "invention", meaning: "ixtiro", example: "The telephone was a great invention." },
+  { unit: 33, word: "discovery", meaning: "kashfiyot", example: "The discovery changed medicine." },
+  { unit: 33, word: "breakthrough", meaning: "katta yutuq, ilgarilash", example: "Scientists made a major breakthrough." },
+  { unit: 33, word: "carry out research", meaning: "tadqiqot olib bormoq (collocation)", example: "They carried out research into cancer." },
+  { unit: 33, word: "high-tech", meaning: "yuqori texnologiyali", example: "It’s a high-tech device." },
+  { unit: 33, word: "develop", meaning: "ishlab chiqmoq", example: "They developed a new vaccine." },
+  { unit: 33, word: "a device", meaning: "qurilma", example: "Mobile devices are everywhere." },
+  { unit: 33, word: "analyse", meaning: "tahlil qilmoq", example: "Scientists analysed the data." },
+  // Unit 34
+  { unit: 34, word: "download", meaning: "kompyuterga yuklab olish", example: "I downloaded the app." },
+  { unit: 34, word: "upload", meaning: "internetga yuklash", example: "She uploaded a photo." },
+  { unit: 34, word: "install", meaning: "o‘rnatish (dastur)", example: "You need to install the software." },
+  { unit: 34, word: "update", meaning: "yangilash", example: "I updated my browser." },
+  { unit: 34, word: "a bug", meaning: "dastur xatosi", example: "There’s a bug in the system." },
+  { unit: 34, word: "a virus", meaning: "zararli dastur", example: "My computer caught a virus." },
+  { unit: 34, word: "a crash", meaning: "tizimning ishdan chiqishi", example: "The system crashed again." },
+  { unit: 34, word: "back up", meaning: "zaxira nusxa yaratish", example: "Always back up your files." },
+  { unit: 34, word: "a password", meaning: "parol", example: "I forgot my password." },
+  { unit: 34, word: "a username", meaning: "foydalanuvchi nomi", example: "Enter your username and password." },
+  // Unit 35
+  { unit: 35, word: "browse", meaning: "internetda kezish", example: "I spent an hour browsing online." },
+  { unit: 35, word: "scroll", meaning: "sahifani surish", example: "Scroll down to see the comments." },
+  { unit: 35, word: "click", meaning: "bosish (sichqoncha)", example: "Click on the link." },
+  { unit: 35, word: "log in", meaning: "tizimga kirish", example: "Log in with your email." },
+  { unit: 35, word: "social media", meaning: "ijtimoiy tarmoqlar", example: "Social media is part of daily life." },
+  { unit: 35, word: "a platform", meaning: "platforma", example: "Instagram is a popular platform." },
+  { unit: 35, word: "a post", meaning: "joylangan post", example: "She shared a post about the event." },
+  { unit: 35, word: "go viral", meaning: "tez tarqalmoq (internetda)", example: "The video went viral." },
+  { unit: 35, word: "a follower", meaning: "kuzatuvchi", example: "She has thousands of followers." },
+  { unit: 35, word: "cyberbullying", meaning: "internet orqali bezorilik", example: "Cyberbullying is a serious problem." }
+];
+
+const units = [...new Set(flashcards.map(c => c.unit))];
+let currentUnit = "all";
+let filteredCards = [...flashcards];
+let currentIndex = 0;
+let knownCards = new Set();
+let unknownCards = new Set();
+
+const unitSelector = document.getElementById("unitSelector");
+
+function renderUnitButtons() {
+  unitSelector.innerHTML = "";
+  const allBtn = document.createElement("button");
+  allBtn.className = "unit-btn active";
+  allBtn.textContent = "Barchasi";
+  allBtn.onclick = () => selectUnit("all", allBtn);
+  unitSelector.appendChild(allBtn);
+
+  units.forEach(u => {
+    const btn = document.createElement("button");
+    btn.className = "unit-btn";
+    btn.textContent = "Unit " + u;
+    btn.onclick = () => selectUnit(u, btn);
+    unitSelector.appendChild(btn);
+  });
+}
+
+function selectUnit(unit, btn) {
+  document.querySelectorAll(".unit-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentUnit = unit;
+  filteredCards = unit === "all" ? [...flashcards] : flashcards.filter(c => c.unit === unit);
+  currentIndex = 0;
+  renderCard();
+  updateProgress();
+}
+
+function renderCard() {
+  if (filteredCards.length === 0) return;
+  const card = filteredCards[currentIndex];
+  document.getElementById("frontWord").textContent = card.word;
+  document.getElementById("backMeaning").textContent = card.meaning;
+  document.getElementById("backExample").textContent = card.example;
+  document.getElementById("unitTag").textContent = "Unit " + card.unit;
+  document.getElementById("card").classList.remove("flipped");
+  document.getElementById("counter").textContent = (currentIndex + 1) + " / " + filteredCards.length;
+  document.getElementById("prevBtn").disabled = currentIndex === 0;
+  document.getElementById("nextBtn").disabled = currentIndex === filteredCards.length - 1;
+  
+  // Known/unknown button states
+  const knownBtn = document.getElementById("knownBtn");
+  const unknownBtn = document.getElementById("unknownBtn");
+  const key = card.unit + "-" + card.word;
+  knownBtn.classList.toggle("known", knownCards.has(key));
+  unknownBtn.classList.toggle("unknown", unknownCards.has(key));
+}
+
+function flipCard() {
+  document.getElementById("card").classList.toggle("flipped");
+}
+
+function nextCard() {
+  if (currentIndex < filteredCards.length - 1) {
+    currentIndex++;
+    renderCard();
+    updateProgress();
+  }
+}
+
+function prevCard() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderCard();
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const fill = document.getElementById("progressFill");
+  const pct = ((currentIndex + 1) / filteredCards.length) * 100;
+  fill.style.width = pct + "%";
+}
+
+function markKnown() {
+  const card = filteredCards[currentIndex];
+  const key = card.unit + "-" + card.word;
+  knownCards.add(key);
+  unknownCards.delete(key);
+  renderCard();
+}
+
+function markUnknown() {
+  const card = filteredCards[currentIndex];
+  const key = card.unit + "-" + card.word;
+  unknownCards.add(key);
+  knownCards.delete(key);
+  renderCard();
+}
+
+// Keyboard navigation
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") nextCard();
+  if (e.key === "ArrowLeft") prevCard();
+  if (e.key === " ") { e.preventDefault(); flipCard(); }
+});
+
+// Init
+renderUnitButtons();
+renderCard();
+updateProgress();
+</script>
+</body>
+</html>
